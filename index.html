@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Management System</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Navigation Header -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <h2>AttendanceMS</h2>
+            </div>
+            <div class="nav-menu">
+                <button class="nav-btn active" data-section="dashboard">Dashboard</button>
+                <button class="nav-btn" data-section="checkin">Check In/Out</button>
+                <button class="nav-btn" data-section="leave">Leave Management</button>
+                <button class="nav-btn" data-section="reports">Reports</button>
+                <button class="nav-btn" data-section="employees">Employees</button>
+                <button class="nav-btn" data-section="settings">Settings</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="section active">
+            <div class="container">
+                <div class="section-header">
+                    <h1>Dashboard</h1>
+                    <p class="text-secondary">Today's attendance overview</p>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon present">👥</div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="totalEmployees">5</div>
+                            <div class="stat-label">Total Employees</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon present">✅</div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="presentToday">3</div>
+                            <div class="stat-label">Present Today</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon absent">❌</div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="absentToday">1</div>
+                            <div class="stat-label">Absent Today</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon leave">🏖️</div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="onLeave">1</div>
+                            <div class="stat-label">On Leave</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <h3>Attendance Overview</h3>
+                        <canvas id="attendanceChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h3>Department Wise</h3>
+                        <canvas id="departmentChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Recent Activities -->
+                <div class="card">
+                    <div class="card__header">
+                        <h3>Recent Activities</h3>
+                    </div>
+                    <div class="card__body">
+                        <div id="recentActivities" class="activities-list">
+                            <!-- Activities will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Check In/Out Section -->
+        <section id="checkin" class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h1>Check In/Out</h1>
+                    <p class="text-secondary">Mark your attendance for today</p>
+                </div>
+
+                <div class="checkin-container">
+                    <div class="employee-select-card">
+                        <h3>Select Employee</h3>
+                        <select id="employeeSelect" class="form-control">
+                            <option value="">Select Employee</option>
+                        </select>
+                    </div>
+
+                    <div class="checkin-actions">
+                        <div class="location-info">
+                            <div class="location-item">
+                                <span class="location-icon">📍</span>
+                                <span id="currentLocation">Detecting location...</span>
+                            </div>
+                            <div class="time-info">
+                                <span class="time-icon">🕐</span>
+                                <span id="currentTime"></span>
+                            </div>
+                        </div>
+
+                        <div class="capture-section">
+                            <button class="btn btn--secondary capture-btn" id="capturePhoto">
+                                📸 Capture Photo
+                            </button>
+                            <div id="photoPreview" class="photo-preview hidden">
+                                <div class="photo-placeholder">📷 Photo Captured</div>
+                            </div>
+                        </div>
+
+                        <div class="checkin-buttons">
+                            <button class="btn btn--primary btn--lg" id="checkInBtn">Check In</button>
+                            <button class="btn btn--outline btn--lg" id="checkOutBtn">Check Out</button>
+                        </div>
+                    </div>
+
+                    <div class="today-status">
+                        <h4>Today's Status</h4>
+                        <div id="todayStatus" class="status-display">
+                            <!-- Status will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Leave Management Section -->
+        <section id="leave" class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h1>Leave Management</h1>
+                    <p class="text-secondary">Apply for leave and manage requests</p>
+                </div>
+
+                <div class="leave-container">
+                    <!-- Apply Leave Form -->
+                    <div class="card">
+                        <div class="card__header">
+                            <h3>Apply for Leave</h3>
+                        </div>
+                        <div class="card__body">
+                            <form id="leaveForm" class="leave-form">
+                                <div class="form-group">
+                                    <label class="form-label">Employee</label>
+                                    <select id="leaveEmployeeSelect" class="form-control" required>
+                                        <option value="">Select Employee</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Leave Type</label>
+                                    <select id="leaveType" class="form-control" required>
+                                        <option value="">Select Leave Type</option>
+                                    </select>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label">Start Date</label>
+                                        <input type="date" id="startDate" class="form-control" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">End Date</label>
+                                        <input type="date" id="endDate" class="form-control" required>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Reason</label>
+                                    <textarea id="leaveReason" class="form-control" rows="3" placeholder="Describe the reason for leave" required></textarea>
+                                </div>
+                                <button type="submit" class="btn btn--primary">Submit Request</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Leave Requests List -->
+                    <div class="card">
+                        <div class="card__header">
+                            <h3>Leave Requests</h3>
+                        </div>
+                        <div class="card__body">
+                            <div id="leaveRequestsList" class="leave-requests">
+                                <!-- Leave requests will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Reports Section -->
+        <section id="reports" class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h1>Reports & Analytics</h1>
+                    <p class="text-secondary">Comprehensive attendance reports and insights</p>
+                </div>
+
+                <div class="reports-container">
+                    <!-- Report Filters -->
+                    <div class="card">
+                        <div class="card__header">
+                            <h3>Generate Report</h3>
+                        </div>
+                        <div class="card__body">
+                            <div class="report-filters">
+                                <div class="form-group">
+                                    <label class="form-label">Department</label>
+                                    <select id="reportDepartment" class="form-control">
+                                        <option value="">All Departments</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Date Range</label>
+                                    <input type="month" id="reportMonth" class="form-control">
+                                </div>
+                                <button class="btn btn--primary" id="generateReport">Generate Report</button>
+                                <button class="btn btn--secondary" id="exportReport">Export Data</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Report Results -->
+                    <div class="card">
+                        <div class="card__header">
+                            <h3>Report Results</h3>
+                        </div>
+                        <div class="card__body">
+                            <div id="reportResults" class="report-table">
+                                <!-- Report data will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Employees Section -->
+        <section id="employees" class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h1>Employee Directory</h1>
+                    <p class="text-secondary">Manage employee information and status</p>
+                </div>
+
+                <div class="employees-container">
+                    <!-- Search and Filter -->
+                    <div class="employee-controls">
+                        <input type="text" id="employeeSearch" class="form-control search-input" placeholder="Search employees...">
+                        <select id="departmentFilter" class="form-control">
+                            <option value="">All Departments</option>
+                        </select>
+                    </div>
+
+                    <!-- Employee Grid -->
+                    <div id="employeeGrid" class="employee-grid">
+                        <!-- Employee cards will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Settings Section -->
+        <section id="settings" class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h1>Settings</h1>
+                    <p class="text-secondary">Configure system preferences</p>
+                </div>
+
+                <div class="settings-container">
+                    <div class="card">
+                        <div class="card__header">
+                            <h3>General Settings</h3>
+                        </div>
+                        <div class="card__body">
+                            <div class="setting-item">
+                                <label class="form-label">Working Hours Per Day</label>
+                                <input type="number" id="workingHours" class="form-control" value="8" min="1" max="24">
+                            </div>
+                            <div class="setting-item">
+                                <label class="form-label">Grace Period (minutes)</label>
+                                <input type="number" id="gracePeriod" class="form-control" value="15" min="0" max="60">
+                            </div>
+                            <div class="setting-item">
+                                <label class="form-label">Auto Check-out Time</label>
+                                <input type="time" id="autoCheckout" class="form-control" value="18:00">
+                            </div>
+                            <div class="setting-item">
+                                <label class="form-label">
+                                    <input type="checkbox" id="enableNotifications" checked> 
+                                    Enable Notifications
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card__header">
+                            <h3>System Information</h3>
+                        </div>
+                        <div class="card__body">
+                            <div class="info-item">
+                                <span class="info-label">Version:</span>
+                                <span class="info-value">1.0.0</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Last Updated:</span>
+                                <span class="info-value">September 6, 2025</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Total Records:</span>
+                                <span class="info-value" id="totalRecords">150</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Notification Toast -->
+    <div id="notification" class="notification hidden">
+        <div class="notification-content">
+            <span id="notificationMessage"></span>
+            <button class="notification-close" onclick="hideNotification()">×</button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
